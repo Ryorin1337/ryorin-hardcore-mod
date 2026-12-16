@@ -81,7 +81,7 @@ jobs:
 
       - name: Upload new version to Nexus Mods
         if: ${{ vars.NEXUSMODS_FILE_ID != '' && (github.event_name == 'release' || inputs.upload_nexus) }}
-        uses: Nexus-Mods/upload-action@v1
+        uses: Nexus-Mods/upload-action@v1.0.0-beta.11
         with:
           api_key: ${{ secrets.NEXUSMODS_API_KEY }}
           file_id: ${{ vars.NEXUSMODS_FILE_ID }}
