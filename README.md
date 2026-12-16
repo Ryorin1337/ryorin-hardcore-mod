@@ -33,3 +33,7 @@ python package_mod.py
 ```
 
 The packaged BRMLNeo archive is written to `dist/Ryorin-HardcoreMod-v0.1.0.zip`.
+
+## License
+
+Copyright (c) 2026 Ryorin. **All Rights Reserved** (Source-Available). See [LICENSE](LICENSE) for details.
