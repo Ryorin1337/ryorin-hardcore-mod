@@ -1,0 +1,7 @@
+/target/
+/dist/
+mods-unpacked/*/bin/*.exe
+**/*.pdb
+*.zip
+.DS_Store
+Thumbs.db

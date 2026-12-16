@@ -1,0 +1,95 @@
+name: Build & Release Mod
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version string without leading v (leave empty to read manifest.json)"
+        required: false
+        default: ""
+        type: string
+      upload_nexus:
+        description: "Upload built zip to Nexus Mods (requires NEXUSMODS_API_KEY secret & NEXUSMODS_FILE_ID variable)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run solver unit tests
+        run: cargo test --release -- --test-threads=1
+
+      - name: Build release solver
+        run: cargo build --release
+
+      - name: Package BRMLNeo mod zip
+        id: pkg
+        shell: pwsh
+        run: |
+          $rawVer = "${{ github.event.release.tag_name || inputs.version }}"
+          $ver = $rawVer.Trim().TrimStart('v', 'V')
+          if ([string]::IsNullOrWhiteSpace($ver)) {
+            $manifest = Get-Content "mods-unpacked/Ryorin-HardcoreMod/manifest.json" -Raw | ConvertFrom-Json
+            $ver = $manifest.version_number.Trim().TrimStart('v', 'V')
+          }
+          python package_mod.py --version $ver
+          $zipName = "Ryorin-HardcoreMod-v$ver.zip"
+          $zipPath = "dist/$zipName"
+          if (-not (Test-Path $zipPath)) {
+            throw "Expected zip not found: $zipPath"
+          }
+          Copy-Item -Force $zipPath $zipName
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "zip_name=$zipName" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "zip_path=$zipPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ryorin-HardcoreMod-v${{ steps.pkg.outputs.version }}
+          path: ${{ steps.pkg.outputs.zip_path }}
+
+      - name: Attach zip to GitHub Release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${{ github.event.release.tag_name }}" "${{ steps.pkg.outputs.zip_path }}" --clobber
+
+      - name: Upload new version to Nexus Mods
+        if: ${{ vars.NEXUSMODS_FILE_ID != '' && (github.event_name == 'release' || inputs.upload_nexus) }}
+        uses: Nexus-Mods/upload-action@v1
+        with:
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          file_id: ${{ vars.NEXUSMODS_FILE_ID }}
+          mod_id: ${{ vars.NEXUSMODS_MOD_ID }}
+          filename: ${{ steps.pkg.outputs.zip_name }}
+          version: ${{ steps.pkg.outputs.version }}
+          display_name: "Ryorin's Hardcore Mod"
+          category: main
+          archive_existing_version: true
+          update_mod_version: true
+          changelog: ${{ vars.NEXUSMODS_MOD_ID != '' && github.event.release.body || '' }}

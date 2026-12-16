@@ -1,0 +1,21 @@
+{
+	"name": "HardcoreMod",
+	"namespace": "Ryorin",
+	"version_number": "0.1.0",
+	"description": "Ryorin's Hardcore Mod: Replaces the Endless Mode (Double or Nothing) Dealer AI with a zero-cheat, multi-threaded Rust Adversarial Expectiminimax solver. Includes Endless pill-screen toggles for Hardcore AI and optional Dealer Goes First.",
+	"website_url": "https://github.com/Ryorin1337/ryorin-hardcore-mod",
+	"dependencies": [],
+	"extra": {
+		"godot": {
+			"authors": ["Ryorin"],
+			"tags": ["AI", "Difficulty", "Endless"],
+			"description_rich": "",
+			"optional_dependencies": [],
+			"load_before": [],
+			"incompatibilities": [],
+			"compatible_mod_loader_version": ["6.2.0"],
+			"compatible_game_version": ["1.1.0", "2.2.0"],
+			"config_schema": {}
+		}
+	}
+}

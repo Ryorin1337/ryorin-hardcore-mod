@@ -1,0 +1,16 @@
+[package]
+name = "ryorin-hardcore-solver"
+version = "0.1.0"
+edition = "2021"
+description = "Headless multi-threaded Adversarial Expectiminimax solver for Ryorin's Hardcore Mod (Buckshot Roulette Endless Mode)"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rustc-hash = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
